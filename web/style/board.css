@@ -1,0 +1,173 @@
+/* 插座墙 · 看板模式、模式切换与变形过渡 */
+/* ============ 16. 看板模式 + 卡内小时间轴 + 模式变形过渡 ============ */
+/* —— 模式：body.view-board 时只看全屏看板；否则只看卡片墙 —— */
+body.view-board .page{display:none}
+body:not(.view-board) .boardpage{display:none}
+body.view-board .drawer{display:none}
+body.view-board #topbarExpand{display:none}
+body.view-board.drawer-open .topbar{margin-right:0}
+body.view-board.drawer-open .topbar__status{display:flex}
+.boardpage{max-width:1340px;margin:0 auto;padding:clamp(22px,3vw,38px) clamp(16px,3vw,36px) 72px}
+.boardhead{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:flex-end;margin-bottom:20px}
+.boardhead__main{flex:1 1 520px;min-width:0}
+.boardhead h1{margin:0;font-size:clamp(32px,4vw,48px);line-height:1.04;font-weight:850;letter-spacing:-.03em}
+.boardhead h1:focus{outline:none}
+.boardgrid{display:flex;flex-direction:column;gap:16px}
+
+/* 顶栏：「扩展时间轴速览」开关（深色顶栏版）+ 「时间轴看板」按钮的状态小标签 + 服务端时钟 */
+.topbar__actions .tbswitch{display:inline-flex;align-items:center;gap:8px}
+.tbswitch__track{position:relative;width:34px;height:20px;flex:none;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(246,241,230,.34);transition:background .18s,border-color .18s}
+.tbswitch__thumb{position:absolute;top:1px;left:1px;width:16px;height:16px;border-radius:50%;background:#f6f1e6;transition:transform .18s}
+.topbar__actions .tbswitch[aria-checked="true"]{border-color:#e07a55;background:rgba(207,74,32,.26)}
+.tbswitch[aria-checked="true"] .tbswitch__track{background:var(--accent);border-color:#e59473}
+.tbswitch[aria-checked="true"] .tbswitch__thumb{transform:translateX(14px)}
+.tbswitch b{font-weight:800}
+.topbar__actions button[aria-pressed="true"]{border-color:#e07a55;background:rgba(207,74,32,.26)}
+.topbar__clock{font-family:var(--mono);font-size:11px;color:rgba(246,241,230,.62);white-space:nowrap}
+.topbar__clock b{font-weight:700;color:rgba(246,241,230,.82);font-variant-numeric:tabular-nums}
+
+/* 页头的一行图例 */
+.tlhint{margin:10px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:11.5px;line-height:1.6;color:var(--ink-3)}
+.tlhint span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.glyph{width:11px;height:11px;flex:none;display:inline-block;box-sizing:border-box;border:2px solid var(--ink);border-radius:3px;background:transparent}
+.glyph--cycle{border-radius:50%}
+.glyph--on{background:var(--ink)}
+.swatch{width:15px;height:9px;flex:none;display:inline-block;border-radius:3px;border:1px solid var(--line)}
+.swatch--on{background:linear-gradient(180deg,#2f8a5f,#1f6a48);border-color:#16523a}
+.swatch--off{background:linear-gradient(180deg,#c9c2b2,#b6af9f);border-color:#a8a191}
+.swatch--unknown{background:repeating-linear-gradient(135deg,#f0e2c0 0 4px,#fbf3e1 4px 8px);border-color:#d9bf8a}
+
+/* 看板：全屋「下一站」摘要 */
+.nextcard{
+  position:relative;padding:16px 20px 17px 24px;border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(115deg,#fffdf8 0%,#faf2e1 100%);box-shadow:var(--shadow-card);overflow:hidden;
+}
+.nextcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent)}
+.nextcard .eyebrow{margin-bottom:4px}
+.nextcard__abs{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:clamp(26px,3.4vw,38px);font-weight:850;letter-spacing:-.02em;line-height:1.1}
+.nextcard__abs--quiet{font-size:clamp(24px,3vw,34px);color:var(--ink-2)}
+.nextcard__meta{margin:9px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
+.nextcard__meta strong{color:var(--ink)}
+
+/* 看板：控制条 */
+.boardctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,253,248,.8)}
+.boardctl__group{display:flex;flex-direction:column;gap:5px;min-width:0}
+.boardctl__label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3)}
+.boardctl .segment label > span{min-height:44px;padding:0 12px;font-size:12.5px}
+.boardctl__clock{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--ink-3);text-align:right}
+.boardctl__clock b{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.boardctl__clock .btn{margin-top:5px}
+
+/* 看板：图例 */
+.tllegend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:var(--ink-2)}
+.tllegend li{display:inline-flex;align-items:center;gap:6px;line-height:1.5}
+
+/* 看板：泳道时间轴 */
+.tlscroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}
+.tlscroll:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:12px}
+.tl{--tl-side:186px;display:flex;flex-direction:column;gap:8px;min-width:660px}
+.tl__cap{display:grid;grid-template-columns:var(--tl-side) minmax(0,1fr);gap:12px;align-items:end}
+.tl__caplabel{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3);padding:0 0 4px 4px}
+.tl__axis{position:relative;height:24px;overflow:hidden}
+.tl__tick{position:absolute;bottom:2px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;color:var(--ink-3);white-space:nowrap}
+.tl__tick--now{transform:none;left:0;color:var(--ink);font-weight:700}
+.tl__tick--day{color:var(--accent-ink);font-weight:700}
+.tl__lanes{display:flex;flex-direction:column;gap:10px}
+.tl__empty{margin:0;padding:22px 16px;border:1px dashed var(--line-strong);border-radius:14px;text-align:center;color:var(--ink-3);font-size:12.5px;background:rgba(255,253,248,.5)}
+.lane{
+  display:grid;grid-template-columns:var(--tl-side) minmax(0,1fr);gap:12px;align-items:start;
+  padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-card);
+}
+.lane.is-selected{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),var(--shadow-card)}
+.lane__side{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lane__name{
+  display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 6px;border:0;border-radius:9px;
+  background:none;text-align:left;font-size:12.5px;font-weight:750;line-height:1.35;color:var(--ink);
+}
+.lane__name:hover{background:#f3eee2}
+.lane__name span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.lane__name[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
+.lane__meta{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding-left:6px}
+.lane__nextbtn{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 6px;border:0;border-radius:9px;
+  background:none;font-size:11.5px;line-height:1.45;color:var(--ink-2);text-align:left;
+}
+.lane__nextbtn:hover{background:#f3eee2}
+.lane__nextbtn strong{font-weight:700;color:var(--ink)}
+.lane__nextbtn--quiet{color:var(--ink-3);cursor:default}
+.lane__nextbtn--quiet:hover{background:none}
+.lane__track{position:relative;min-width:0}
+.lane__grid{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none}
+.lane__grid i{position:absolute;top:0;bottom:0;width:1px;background:rgba(27,26,23,.07)}
+.lane__grid i.is-day{background:rgba(207,74,32,.3)}
+.lane__marks{position:relative}
+
+/* 事件标志（默认 = 看板泳道里的样子：形状 + 开启/关闭 文字） */
+.tlmark{
+  position:absolute;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  min-width:44px;height:46px;padding:2px 2px 0;border:0;border-radius:9px;
+  background:transparent;color:var(--ink);
+}
+.tlmark:hover{background:rgba(27,26,23,.05)}
+.tlmark__shape{display:block;flex:none;width:15px;height:15px;box-sizing:border-box;border:2.5px solid var(--ink);border-radius:3px;background:transparent;transition:transform .12s}
+.tlmark--cycle .tlmark__shape{border-radius:50%}
+.tlmark--on .tlmark__shape{background:var(--ink)}
+.tlmark--off .tlmark__shape{background:transparent}
+.tlmark__text{font-size:10px;font-weight:750;line-height:1.1;color:var(--ink-2);white-space:nowrap}
+.tlmark__stem{position:absolute;left:50%;top:44px;width:1px;height:var(--stem,8px);background:rgba(27,26,23,.22);transform:translateX(-50%);pointer-events:none}
+.tlmark.is-open .tlmark__shape{box-shadow:0 0 0 4px rgba(207,74,32,.22)}
+.tlmark.is-open .tlmark__text{color:var(--accent-ink)}
+.tlmark.is-open{background:rgba(207,74,32,.06)}
+
+/* 看板：状态条（22px）与事件详情 */
+.tlband{position:relative;height:22px;margin-top:2px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f0ece2}
+.tlband__seg{position:absolute;top:0;bottom:0;display:block}
+.tlband__seg--on{background:linear-gradient(180deg,#2f8a5f,#1f6a48)}
+.tlband__seg--off{background:linear-gradient(180deg,#c9c2b2,#b6af9f)}
+.tlband__seg--unknown{background:repeating-linear-gradient(135deg,#f0e2c0 0 6px,#fbf3e1 6px 12px)}
+.tlband__seg--disabled{background:repeating-linear-gradient(135deg,#e3dfd5 0 5px,#f2efe8 5px 10px)}
+.tldetail{
+  margin-top:10px;padding:11px 12px;border:1px solid #dfbf92;border-radius:12px;background:#fdf8ec;
+  display:flex;flex-direction:column;gap:6px;
+}
+.tldetail__head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tldetail__title{font-size:12.5px;font-weight:800}
+.tldetail__time{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-2)}
+.tldetail__line{margin:0;font-size:12.5px;line-height:1.55;color:var(--ink)}
+.tldetail__note{margin:0;font-size:11.5px;line-height:1.55;color:var(--ink-3)}
+.tldetail__risk{margin:0;font-size:11.5px;line-height:1.55;color:#6d2a1b}
+.tldetail .btn{align-self:flex-start}
+.iconbtn--xs{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:10px;font-size:12px}
+
+/* 模式切换的变形：设备卡/泳道 → 一块「移动中的设备牌」→ 对方位置 */
+.morphplate{
+  position:fixed;z-index:70;overflow:hidden;pointer-events:none;box-sizing:border-box;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  padding:14px 16px 12px 21px;border-radius:16px;
+  background:var(--surface);border:1px solid var(--line-strong);
+  box-shadow:0 24px 52px -24px rgba(27,26,23,.5);
+  will-change:left,top,width,height;
+}
+.morphplate::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--band,#c9c3b5)}
+.morphplate[data-state="on"]{--band:#1f7a4f}
+.morphplate[data-state="off"]{--band:#b6af9f}
+.morphplate[data-state="unknown"]{--band:#c08a25}
+.morphplate[data-state="disabled"]{--band:#b9b4a7}
+.morphplate[data-state="disabled"]{background:#f7f4ed}
+.morphplate__name{display:block;font-size:15px;font-weight:800;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.morphplate__meta{display:block;margin-top:5px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.morphing .page,body.morphing .boardpage{opacity:0 !important;transition:none !important}
+.view-reveal{animation:viewReveal .22s ease-out both}
+@keyframes viewReveal{from{opacity:0}to{opacity:1}}
+
+/* ============ 看板补充：窄屏提示与泳道左侧吸附 ============ */
+.boardhint{
+  display:none;margin:-6px 0 14px;padding:9px 12px;border-radius:10px;
+  border:1px dashed #d8bd7e;background:var(--warn-bg);color:#644000;font-size:12px;line-height:1.5;
+}
+.lane__side{position:sticky;left:0;z-index:2;background:var(--surface);padding-left:2px}
+.lane__more{margin:6px 0 0;font-size:10.5px;line-height:1.5;color:var(--ink-3)}
+@media (max-width:900px){
+  .boardhint{display:block}
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>定时编码自测 · 插座墙</title>
+<style>
+body{margin:0;padding:24px;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:#f2eee5;color:#1b1a17}
+h1{font-size:20px;margin:0 0 8px}
+p{font-size:13px;color:#4a453b;max-width:72ch;line-height:1.6}
+pre{padding:14px;border-radius:10px;background:#1d1c19;color:#f2ead9;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>定时编码自测（零依赖，不访问设备）</h1>
+<p>打开本页即运行：循环定时 / 本地定时 / 面板灯勿扰 / 点动模式的解码与编码往返，与 <code>docs/development/timer-codec.md</code> 的实测样本对照。用于确认前端字节编码没有回归。</p>
+<pre id="out">运行中…</pre>
+<script type="module">
+import {
+  encodeCycle, decodeCycle, encodeLocal, decodeLocal, encodeDnd, decodeDnd,
+  encodeMomentary, decodeMomentary, hexToBytes
+} from '/js/codec.js';
+
+const out = [];
+let failed = 0;
+function check(name, cond, extra) {
+  if (!cond) failed += 1;
+  out.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
+}
+function roundTrip(name, encode, decode, value) {
+  const enc = encode(decode(value));
+  check(name + ' decode→encode', enc === value, 'got ' + enc);
+}
+
+roundTrip('循环定时实测样本', encodeCycle, decodeCycle, 'aa0c05062d160a020f012d54f7');
+roundTrip('本地定时设备默认值', encodeLocal, decodeLocal, 'aa13020000173b00020000173b00020000173b000f');
+roundTrip('本地定时样本 1', encodeLocal, decodeLocal, 'aa1307061e082d0a070c0f0e1420071200171e80af');
+roundTrip('本地定时样本 2', encodeLocal, decodeLocal, 'aa1303061e082d14050c0f1400c0061200171e2aee');
+
+const cy = decodeCycle('aa0c05062d160a020f012d54f7');
+check('循环定时字段', !!(cy && cy.enabled && cy.endState === 'off' && cy.on === '06:45' && cy.off === '22:10' &&
+  cy.onH === '02' && cy.onM === '15' && cy.offH === '01' && cy.offM === '45' &&
+  cy.days.join(',') === 'false,true,false,true,false,true,false'), JSON.stringify(cy));
+
+const lo = decodeLocal('aa1307061e082d0a070c0f0e1420071200171e80af');
+check('本地定时字段', !!(lo && lo.master === true && lo.groups.length === 3 && lo.groups[0].on === '06:30' && lo.groups[0].off === '08:45' &&
+  lo.groups.every((g) => g.enabled && g.onSwitch && g.offSwitch) && lo.groups[2].days[6] === true), JSON.stringify(lo));
+
+const def = decodeLocal('aa13020000173b00020000173b00020000173b000f');
+check('默认值：总开关关、三组停用、只开子开关', !!(def && def.master === false &&
+  def.groups.every((g) => g.enabled === false && g.onSwitch === true && g.offSwitch === false)), JSON.stringify(def));
+
+const keep = decodeLocal('aa13020000173b00020000173b00020000173b000f');
+keep.groups[0].on = '07:00';
+const keepHex = encodeLocal(keep);
+check('改时间不改组 1 前置标志（0x02 保真）', keepHex && hexToBytes(keepHex)[2] === 0x02, keepHex);
+
+const on1 = decodeLocal('aa13020000173b00020000173b00020000173b000f');
+on1.groups[0].enabled = true;
+on1.master = true;
+const on1Hex = encodeLocal(on1);
+check('启用组 1：字节 2 从 0x02 变为 0x03', on1Hex && hexToBytes(on1Hex)[2] === 0x03 && hexToBytes(on1Hex)[8] === 0x02, on1Hex);
+
+const g3 = decodeLocal('aa13020000173b00020000173b00020000173b000f');
+g3.master = true;
+g3.groups[2].enabled = true;
+g3.groups[2].offSwitch = true;
+const g3Hex = encodeLocal(g3);
+check('组 3 前置标志在字节 14（bit0 启用、bit1 开、bit2 关）', g3Hex && hexToBytes(g3Hex)[14] === 0x07 && hexToBytes(g3Hex)[2] === 0x02, g3Hex);
+
+const targetHex = 'aa1303061e082d0a050c0f0e1420031200171e80a5';
+const target = decodeLocal(targetHex);
+check('App 黄金样本：三组只开 / 只关 / 只开', !!(target && target.master === true &&
+  target.groups[0].enabled && target.groups[0].onSwitch && !target.groups[0].offSwitch &&
+  target.groups[1].enabled && !target.groups[1].onSwitch && target.groups[1].offSwitch &&
+  target.groups[2].enabled && target.groups[2].onSwitch && !target.groups[2].offSwitch &&
+  target.groups[0].on === '06:30' && target.groups[0].off === '08:45' &&
+  target.groups[1].on === '12:15' && target.groups[1].off === '14:20' &&
+  target.groups[2].on === '18:00' && target.groups[2].off === '23:30'), JSON.stringify(target));
+check('App 黄金样本编码完全一致', encodeLocal(target) === targetHex, encodeLocal(target));
+
+const mixed = decodeLocal('aa1302061e082d0a030c0f0e1420031200171e80a2');
+check('总开关由任一启用组派生', !!(mixed && mixed.master === true && !mixed.groups[0].enabled && mixed.groups[1].enabled && mixed.groups[2].enabled), JSON.stringify(mixed));
+const allOff = decodeLocal(targetHex);
+allOff.master = false;
+allOff.groups.forEach((g) => { g.enabled = false; });
+check('停用全部组只清 bit0，其他位保留', encodeLocal(allOff) === 'aa1302061e082d0a040c0f0e1420021200171e80a2', encodeLocal(allOff));
+
+const dnd = decodeDnd(encodeDnd({ enabled: true, start: '23:00', end: '07:00' }));
+check('勿扰编码往返', !!(dnd && dnd.enabled && dnd.start === '23:00' && dnd.end === '07:00'), JSON.stringify(dnd));
+
+const mo = decodeMomentary(0x0001005A);
+check('点动解码', !!(mo && mo.enabled === false && mo.defaultClosed === true && mo.seconds === 90), JSON.stringify(mo));
+check('点动编码', mo && encodeMomentary(mo) === 0x0001005A, mo ? String(encodeMomentary(mo)) : '');
+
+check('循环校验和错误被拒绝', decodeCycle('aa0c040000173b001e001e009f') === null);
+check('本地校验和错误被拒绝', decodeLocal('aa13020000173b00020000173b00020000173b000e') === null);
+
+out.push('');
+out.push(failed ? ('共 ' + failed + ' 项失败') : '全部通过');
+document.getElementById('out').textContent = out.join('\n');
+</script>
+</body>
+</html>

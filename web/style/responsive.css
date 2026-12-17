@@ -1,0 +1,153 @@
+/* 插座墙 · 响应式（必须最后加载）
+   三端目标：手机（<720）单列 + 全屏模态抽屉；平板（721–959）两列 + 侧滑抽屉；
+   宽屏 PC（≥960）卡片墙让位于非模态检视台，看板以整屏时间轴为主。 */
+
+@media (min-width:1600px){
+  .page{max-width:1440px}
+  .boardpage{max-width:1480px}
+}
+@media (min-width:960px) and (max-width:1279px){
+  :root{--drawer-w:520px}
+}
+@media (max-width:1399px){
+  .topbar__clock{display:none}
+}
+@media (min-width:960px){
+  body.drawer-open .page{max-width:none;padding-right:calc(var(--drawer-w) + 30px)}
+  body.drawer-open .topbar{margin-right:var(--drawer-w);gap:10px 14px}
+  body.drawer-open .topbar__status{display:none}
+  body.drawer-open .topbar__actions{margin-left:auto}
+  .powerbar__actions .btn{min-width:64px}
+}
+
+/* ---------- 平板竖屏：卡片两列、顶栏略紧凑 ---------- */
+@media (min-width:721px) and (max-width:959px){
+  .topbar{padding:10px 20px;gap:10px 14px}
+  .topbar__actions button{padding:0 12px;font-size:13px}
+  .page{padding:26px 20px 56px}
+  .wall{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pagehead h1{font-size:40px}
+  .drawer{width:min(580px,100vw)}
+  .drawer__chrome{padding:16px 18px 0}
+  .panel{padding:16px 18px 52px}
+  .boardpage{padding:26px 20px 64px}
+}
+
+/* ---------- 手机 ---------- */
+@media (max-width:720px){
+  .topbar{padding:8px 12px;gap:8px 10px}
+  .topbar__status{order:0;flex-basis:auto;margin-left:auto;font-size:11.5px;gap:6px;min-width:0}
+  .topbar__status #serviceText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+  .topbar__actions{width:100%;gap:4px;flex-wrap:nowrap}
+  .topbar__actions button{padding:0 8px;font-size:12px;min-height:44px;min-width:44px}
+  .topbar__actions .btn-label{display:none}
+  .topbar__actions .iconbtn--top{width:44px}
+  .topbar__actions .tbswitch{padding:0 6px}
+  .topbar__actions .count{padding:0 6px;min-width:19px}
+  .brand__sub{display:none}
+  .brand__name{font-size:17px}
+  .brand__mark{width:34px;height:34px}
+
+  .page{padding:16px 12px calc(48px + env(safe-area-inset-bottom))}
+  .pagehead{gap:14px 18px;margin-bottom:18px}
+  .pagehead h1{font-size:32px}
+  .pagehead.pagehead--compact,.boardhead.boardhead--compact{gap:6px 12px;margin-bottom:12px}
+  .pagehead.pagehead--compact h1,.boardhead.boardhead--compact h1{font-size:26px}
+  .pagehead.pagehead--compact .pagehelp,.boardhead.boardhead--compact .pagehelp{flex:1 1 100%}
+  .pagehelp > summary{padding:0 12px}
+  .pagehelp__body{padding:0 12px 12px}
+  .lede{font-size:13.5px;line-height:1.65}
+  .tlhint{gap:3px 10px;font-size:11px}
+  .legend{padding:9px 10px;border-radius:12px}
+
+  .wall{grid-template-columns:1fr;gap:14px}
+  .card{padding:14px 13px 12px 18px;min-height:200px}
+  .card__name{font-size:18px}
+  .card__foot{flex-wrap:wrap;gap:8px}
+  .card__read{flex:1 1 90px;min-width:0}
+  .card__open{margin-left:auto}
+  .card__err{padding:8px 9px}
+  .card__err > span{flex-basis:100%;order:3}
+  .card__err button{min-height:44px}
+
+  /* iOS 上 16px 以下输入框聚焦会自动放大页面 */
+  input,select,textarea{font-size:16px}
+  .field input,.field select,.cd-form select,.inline-form input,.segment label > span{font-size:15px}
+  .field input[type="number"]{font-size:16px}
+
+  .drawer{width:100vw;border-left:0}
+  .drawer__chrome{padding:12px 14px 0;padding-top:calc(12px + env(safe-area-inset-top))}
+  .drawer__body > .alert,.drawer__body > .notice{margin:12px 14px 0}
+  .panel{padding:12px 14px calc(44px + env(safe-area-inset-bottom));gap:14px}
+  .drawer__body > .panel{padding-top:12px}
+  .form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .editcard{padding:12px}
+  .kv dt{width:72px}
+  .cd__clock{font-size:26px}
+  .cd-form .field{flex:1 1 120px}
+  .quick__row .btn{padding:0 10px}
+  .timer-map{grid-template-columns:1fr;gap:5px}
+  .timer-map > div{flex-direction:row;align-items:baseline;gap:8px}
+  .timer-map b{flex:none;min-width:96px}
+  .hist__time{width:52px}
+  .powerbar__actions{width:100%;flex-wrap:wrap}
+  .powerbar__actions .btn{flex:1 1 64px}
+  .powerbar__actions .iconbtn{flex:none}
+  .tabs [role="tab"]{font-size:12px;min-height:48px}
+  .props{font-size:13px}
+  .prop{padding:11px 10px}
+  .prop__head{flex-wrap:wrap}
+  .prop__meta{margin-left:0}
+  .subform .form-grid{grid-template-columns:1fr}
+
+  dialog.modal{width:calc(100vw - 16px);max-width:100vw;border-radius:14px;max-height:min(92vh,900px)}
+  .modal__head{padding:15px 16px 11px}
+  .modal__body{padding:13px 16px 16px;max-height:calc(92vh - 110px)}
+  .found__item > div:first-child{flex-basis:100%}
+
+  .toasts{bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100vw - 20px)}
+  .toast{border-radius:14px;align-items:flex-start}
+
+  .boardpage{padding:16px 14px calc(56px + env(safe-area-inset-bottom))}
+  .boardhead h1{font-size:32px}
+  .boardctl{gap:8px 10px;padding:10px 11px}
+  .boardctl__clock{margin-left:0;align-items:flex-start;text-align:left}
+  .boardctl .segment label > span{font-size:12px}
+  .tl{--tl-side:122px;min-width:640px}
+  .lane{gap:8px;padding:8px}
+  .lane__side{padding-left:0}
+  .lane__name{font-size:12px}
+  .nextcard{padding:14px 15px 15px 20px}
+}
+
+@media (max-width:480px){
+  .wall{grid-template-columns:1fr}
+  .days__row{gap:4px}
+  .powerbar__actions{flex-wrap:wrap}
+  .pagehead h1{font-size:30px}
+  .legend{padding:9px 10px}
+  .card__name{-webkit-line-clamp:4}
+  .kv dd{flex-basis:100%}
+  .props{padding:0}
+  .prop{padding:11px}
+  .tlhint{gap:3px 10px;font-size:11px}
+  .boardctl .segment label > span{padding:0 9px;font-size:11.5px}
+  .tl{min-width:600px}
+  .topbar__status #serviceText{max-width:46vw}
+  .form-grid{grid-template-columns:1fr}
+}
+
+@media (max-width:360px){
+  .topbar{padding:8px}
+  .topbar__actions{gap:3px}
+  .topbar__actions button{padding:0 6px;font-size:11.5px}
+  .brand__name{font-size:15px}
+  .brand__mark{width:30px;height:30px}
+}
+@media (max-width:330px){
+  .topbar__actions{flex-wrap:wrap}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}

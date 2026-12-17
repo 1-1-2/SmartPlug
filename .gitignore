@@ -1,0 +1,17 @@
+# Python 字节码缓存
+__pycache__/
+*.py[cod]
+*.class
+
+# 运行时状态（服务会自动重建空文件，请勿手工删除历史任务）
+countdowns.json
+
+# 设备凭证（含真实 token，不入库；按设备自行填写）
+devices.json
+plug_config.json
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

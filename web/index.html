@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="局域网米家插座控制面板（无状态、零外部依赖）">
+  <title>插座墙 · 米家插座控制</title>
+  <link rel="stylesheet" href="./style/base.css">
+  <link rel="stylesheet" href="./style/wall.css">
+  <link rel="stylesheet" href="./style/drawer.css">
+  <link rel="stylesheet" href="./style/board.css">
+  <link rel="stylesheet" href="./style/responsive.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到设备墙</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand__mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>
+    </span>
+    <span class="brand__text"><span class="brand__name">插座墙</span><span class="brand__sub">米家插座控制面板</span></span>
+  </div>
+  <div class="topbar__status" role="status" aria-live="polite">
+    <span class="pulse" aria-hidden="true"></span>
+    <span id="serviceText">正在检查服务…</span>
+    <span class="topbar__clock">服务端 <b data-nowstamp>--:--:--</b></span>
+  </div>
+  <div class="topbar__actions">
+    <button type="button" data-action="open-discover" data-focus="topbar-discover" aria-label="发现设备与刷新 IP">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.5a12.5 12.5 0 0 1 16 0"/><path d="M7 13a8.2 8.2 0 0 1 10 0"/><path d="M10 16.4a3.6 3.6 0 0 1 4 0"/><circle cx="12" cy="19.3" r=".7" fill="currentColor" stroke="none"/></svg>
+      <span class="btn-label">发现设备</span>
+    </button>
+    <button id="refreshAll" type="button" data-action="refresh-all" data-focus="topbar-refresh">刷新全部</button>
+    <button type="button" data-action="open-history" data-focus="topbar-history" aria-label="本机操作记录"><span class="btn-label">本机记录</span> <span class="count" id="historyCount">0</span></button>
+    <button type="button" id="topbarTimeline" data-action="switch-view" data-focus="topbar-timeline" aria-pressed="false">切换到看板</button>
+    <button type="button" id="topbarExpand" class="tbswitch" role="switch" aria-checked="false" aria-label="扩展时间轴速览" data-action="toggle-timeline" data-focus="topbar-expand" title="展开每张卡的小时间轴">
+      <span class="tbswitch__track" aria-hidden="true"><span class="tbswitch__thumb"></span></span>
+      <span class="btn-label">扩展时间轴速览 <b>关</b></span>
+    </button>
+    <button type="button" class="iconbtn iconbtn--top" data-action="open-settings" data-focus="topbar-settings" aria-label="本机设置" title="本机设置">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.86a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="page" id="main" tabindex="-1">
+  <header class="pagehead pagehead--compact">
+    <div class="pagehead__main">
+      <h1>插座墙</h1>
+      <p class="summaryline" id="summaryText">正在读取设备清单…</p>
+    </div>
+    <details class="pagehelp">
+      <summary>图例与说明</summary>
+      <div class="pagehelp__body">
+        <p class="pagehelp__lead">开关就在卡片上，每张卡自带一条 24 小时小时间轴：色带是开与关，标志是下一次自动动作。点开卡片看详情、改面板灯、定时与属性；<strong>每次控制都会回读设备确认</strong>。</p>
+        <p class="tlhint" aria-label="卡内时间轴图例">
+          <span><i class="glyph glyph--timed glyph--on" aria-hidden="true"></i>方框 = 定时</span>
+          <span><i class="glyph glyph--cycle glyph--on" aria-hidden="true"></i>圆圈 = 循环</span>
+          <span><i class="glyph glyph--timed glyph--on" aria-hidden="true"></i>实心 = 开启</span>
+          <span><i class="glyph glyph--timed" aria-hidden="true"></i>空心 = 关闭</span>
+          <span><i class="swatch swatch--on" aria-hidden="true"></i>绿 = 开</span>
+          <span><i class="swatch swatch--off" aria-hidden="true"></i>灰 = 关</span>
+          <span><i class="swatch swatch--unknown" aria-hidden="true"></i>斜纹 = 未知</span>
+          <span>近 24 小时 · 以服务端 now_ts 为基准</span>
+        </p>
+        <ul class="legend" aria-label="四种设备状态（文字与颜色双通道）">
+          <li><span class="status status--on">已开启</span></li>
+          <li><span class="status status--off">已关闭</span></li>
+          <li><span class="status status--unknown">状态未知</span></li>
+          <li><span class="status status--disabled">已禁用</span></li>
+        </ul>
+      </div>
+    </details>
+  </header>
+
+  <section aria-label="设备墙">
+    <div id="deviceGrid" class="wall" aria-busy="true"></div>
+    <noscript><p class="notice">需要启用 JavaScript 才能使用这个控制面板。</p></noscript>
+  </section>
+
+  <footer class="pagefoot">
+    <p>时间轴只画<strong>自动动作</strong>：设备本地定时、循环定时、服务端倒计时。手动开关、双击倒计时与面板灯勿扰不排班。色带按设备已保存的计划推演，到点是否真的生效以回读为准。</p>
+    <p>设备来自 <code>devices.json</code>，属性控件来自 <code>capabilities</code>；凭证只在服务端，页面只显示脱敏字段。零外部依赖。</p>
+  </footer>
+</main>
+
+<main class="boardpage" id="boardPage" tabindex="-1">
+  <header class="boardhead boardhead--compact">
+    <div class="boardhead__main">
+      <h1 id="boardTitle" tabindex="-1">接下来</h1>
+      <p class="summaryline">每台设备一条泳道；色带是通断，标志是定时与循环。</p>
+    </div>
+    <details class="pagehelp">
+      <summary>图例与说明</summary>
+      <div class="pagehelp__body">
+        <p class="pagehelp__lead">每台设备一条泳道。色带在每一刻显示它是开还是关，颜色切换的那一点就是状态被改变的那一刻。色带<strong>上方</strong>的标志标着那一刻：<strong>方形＝定时、圆形＝循环</strong>，<strong>实心＝开启、空心＝关闭</strong>，不靠颜色区分。点标志或「下一站」能展开那一刻的详情。</p>
+      </div>
+    </details>
+  </header>
+  <p class="boardhint" aria-hidden="true">左右滑动查看完整时间轴；点设备名可选中该泳道。</p>
+  <section class="boardgrid" aria-label="时间轴看板">
+    <div id="boardNext" class="nextcard" aria-live="polite" aria-atomic="true"></div>
+    <div id="boardCtl"></div>
+    <div id="boardLegend"></div>
+    <div id="boardTimeline"></div>
+  </section>
+  <footer class="pagefoot">
+    <p>方形 / 圆形的形状与实心 / 空心是标志的全部语义；绿灰只有一种含义：色带上是开与关。时间轴只画<strong>自动动作</strong>——设备本地定时、循环定时、服务端倒计时；手动开关与双击倒计时不在轴上。</p>
+    <p>时间以服务端 <code>now_ts</code> 为基准，每 30 秒重新对时；色带按设备已保存的计划推演，到点是否生效以回读为准。</p>
+  </footer>
+</main>
+
+<aside id="drawer" class="drawer" role="dialog" aria-modal="false" aria-labelledby="drawerTitle" hidden></aside>
+<div id="drawerScrim" class="drawer-scrim" hidden></div>
+
+<dialog id="discoverDialog" class="modal" aria-labelledby="discoverTitle">
+  <div class="modal__head">
+    <div>
+      <p class="eyebrow">局域网 · miio</p>
+      <h2 id="discoverTitle">发现设备与 IP 刷新</h2>
+    </div>
+    <button type="button" class="iconbtn" data-action="close-discover" data-focus="discover-close" aria-label="关闭发现设备对话框">✕</button>
+  </div>
+  <div id="discoverBody" class="modal__body"></div>
+</dialog>
+
+<dialog id="settingsDialog" class="modal" aria-labelledby="settingsTitle">
+  <div class="modal__head">
+    <div>
+      <p class="eyebrow">只保存在这台浏览器</p>
+      <h2 id="settingsTitle">本机设置</h2>
+    </div>
+    <button type="button" class="iconbtn" data-action="close-settings" data-focus="settings-close" aria-label="关闭本机设置">✕</button>
+  </div>
+  <div id="settingsBody" class="modal__body"></div>
+</dialog>
+
+<dialog id="historyDialog" class="modal modal--wide" aria-labelledby="historyTitle">
+  <div class="modal__head">
+    <div>
+      <p class="eyebrow">本机 · 仅此浏览器</p>
+      <h2 id="historyTitle">本机操作记录</h2>
+    </div>
+    <button type="button" class="iconbtn" data-action="close-history" data-focus="history-close" aria-label="关闭本机操作记录">✕</button>
+  </div>
+  <div id="historyBody" class="modal__body"></div>
+</dialog>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+<p id="srStatus" class="sr-only" role="status" aria-live="polite"></p>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
